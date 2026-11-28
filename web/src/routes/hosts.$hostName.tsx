@@ -7,8 +7,9 @@ import { PageLayout } from '@/components/page-layout';
 import { PropertyList, PropertyRow } from '@/components/property-list';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { formatBytes, formatPercent, formatRate, formatTime } from '@/core/format';
-import { HostStatusBadge } from '@/hosts/host-status-badge';
+import { HOST_STATUSES } from '@/hosts/host-statuses';
 import { type Host, useHostEverything, useHosts } from '@/hosts/use-live-hosts';
 import { ReadingRings } from '@/readings/reading-rings';
 import {
@@ -38,7 +39,7 @@ function HostRoute() {
       title={hostName}
       backSlot={<Link to="/">Overview</Link>}
       description={host?.reading?.system.description ?? undefined}
-      actionSlot={host ? <HostStatusBadge status={host.status} /> : undefined}
+      actionSlot={host ? <StatusBadge status={host.status} statuses={HOST_STATUSES} /> : undefined}
       contentSlot={
         <div className="flex flex-col gap-6 py-4">
           <LoadState

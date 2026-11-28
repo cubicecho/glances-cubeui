@@ -1,12 +1,15 @@
+import {
+  formatPercent as formatRatio,
+  formatBytes as formatSize,
+  formatRate as formatSizeRate,
+} from '../lib/format.ts';
 import { BYTE_UNITS_BINARY, type ByteUnits, type TemperatureUnit } from '../settings/defaults.ts';
 
-/** How one way of scaling byte counts steps and what it calls each step. */
-interface ByteScale {
-  bytesPerUnit: number;
-  unitNames: readonly string[];
-}
-
-const BYTE_SCALES: Record<ByteUnits, ByteScale> = {
+/**
+ * What `formatBytesOf` calls each step, the same names cubeui's `formatBytes` writes, which does
+ * not export them. `formatBytesOf` needs them because it writes two figures in one unit.
+ */
+const BYTE_SCALES: Record<ByteUnits, { bytesPerUnit: number; unitNames: readonly string[] }> = {
   binary: { bytesPerUnit: 1024, unitNames: ['B', 'KiB', 'MiB', 'GiB', 'TiB', 'PiB'] },
   decimal: { bytesPerUnit: 1000, unitNames: ['B', 'kB', 'MB', 'GB', 'TB', 'PB'] },
 };
@@ -20,31 +23,21 @@ const TEMPERATURE_INTO: Record<TemperatureUnit, (degrees: number) => number> = {
 };
 /** Temperatures keep one decimal at most. */
 const TEMPERATURE_ROUNDING = 10;
-/** Below this, a scaled figure keeps one decimal; from it up, none. */
+const FULL_PERCENT = 100;
+/** In `formatBytesOf`, below this a scaled figure keeps one decimal; from it up, none. */
 const WHOLE_NUMBER_FROM = 100;
 
 const TIME_FORMAT = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
 /**
- * Writes a byte count.
+ * Writes a byte count: cubeui's `formatBytes` in the chosen units, with a dash for no reading.
  *
  * @param bytes - The count, or `null` when the host did not report one.
  * @param [units] - Binary (GiB) or decimal (GB) units. Binary when left out.
  * @returns For example `"3.2 GiB"`, or an em dash for `null`.
  */
 export function formatBytes(bytes: number | null, units: ByteUnits = BYTE_UNITS_BINARY): string {
-  if (bytes === null) {
-    return '—';
-  }
-  const { bytesPerUnit, unitNames } = BYTE_SCALES[units];
-  let value = Math.max(bytes, 0);
-  let unit = 0;
-  while (value >= bytesPerUnit && unit < unitNames.length - 1) {
-    value /= bytesPerUnit;
-    unit += 1;
-  }
-  const digits = unit === 0 || value >= WHOLE_NUMBER_FROM ? 0 : 1;
-  return `${value.toFixed(digits)} ${unitNames[unit]}`;
+  return bytes === null ? '—' : formatSize(Math.max(bytes, 0), { units });
 }
 
 /**
@@ -72,14 +65,14 @@ export function formatBytesOf(usedBytes: number, totalBytes: number, units: Byte
 }
 
 /**
- * Writes a transfer rate.
+ * Writes a transfer rate: cubeui's `formatRate` in the chosen units, with a dash for no reading.
  *
  * @param bytesPerSecond - The rate, or `null` when unknown.
  * @param [units] - Binary (MiB/s) or decimal (MB/s) units. Binary when left out.
  * @returns For example `"1.4 MiB/s"`.
  */
 export function formatRate(bytesPerSecond: number | null, units: ByteUnits = BYTE_UNITS_BINARY): string {
-  return bytesPerSecond === null ? '—' : `${formatBytes(bytesPerSecond, units)}/s`;
+  return bytesPerSecond === null ? '—' : formatSizeRate(Math.max(bytesPerSecond, 0), { units });
 }
 
 /**
@@ -103,13 +96,14 @@ export function formatTemperature(
 }
 
 /**
- * Writes a percentage with one decimal.
+ * Writes a percentage with one decimal: cubeui's `formatPercent`, which takes a ratio, so the
+ * 0 to 100 Glances reports is divided by 100 first.
  *
  * @param percent - 0 to 100, or `null` when unknown.
  * @returns For example `"42.5%"`.
  */
 export function formatPercent(percent: number | null): string {
-  return percent === null ? '—' : `${percent.toFixed(1)}%`;
+  return percent === null ? '—' : formatRatio(percent / FULL_PERCENT, 1);
 }
 
 /**

@@ -11,11 +11,6 @@
   --chart-gpu-memory: #b83a8c;
   --chart-received: #148a61;
   --chart-sent: #a86f00;
-  /* The usage scale: usageColor() blends between the two stops a share falls between. */
-  --usage-0: #148a61;
-  --usage-25: #5c9a1a;
-  --usage-50: #c08a00;
-  --usage-100: #cf2f24;
 }
 
 .dark {
@@ -25,10 +20,6 @@
   --chart-gpu-memory: #dc62b0;
   --chart-received: #199e70;
   --chart-sent: #c98500;
-  --usage-0: #1fa97a;
-  --usage-25: #7cb82f;
-  --usage-50: #e0a800;
-  --usage-100: #f0524a;
 }
 
 /*

@@ -3,8 +3,9 @@ import { CardLayout } from '@/components/card-layout';
 import { EmptyState } from '@/components/empty-state';
 import { Button } from '@/components/ui/button';
 import { Server } from '@/components/ui/icons';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { formatPercent } from '@/core/format';
-import { HostStatusBadge } from '@/hosts/host-status-badge';
+import { HOST_STATUSES } from '@/hosts/host-statuses';
 import type { Host } from '@/hosts/use-live-hosts';
 import { ReadingRings } from '@/readings/reading-rings';
 import { UsageChart, usageSeries } from '@/readings/usage-chart';
@@ -25,7 +26,7 @@ export function HostCard({ host }: { host: Host }) {
       description={
         host.error ?? reading?.system.description ?? reading?.system.osName ?? 'Waiting for the first reading.'
       }
-      actionSlot={<HostStatusBadge status={host.status} />}
+      actionSlot={<StatusBadge status={host.status} statuses={HOST_STATUSES} />}
       contentSlot={
         reading === null
           ? []
