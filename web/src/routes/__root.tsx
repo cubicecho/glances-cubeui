@@ -8,7 +8,7 @@ import { Activity, Server, Settings } from '@/components/ui/icons';
 import { ThemePicker } from '@/components/ui/theme-picker';
 import { useThemePreference } from '@/components/ui/theme-preference';
 import { LayoutDashboard, ServerOff } from '@/core/app-icons';
-import { HOST_STATUS_LABELS } from '@/hosts/host-status-badge';
+import { HOST_STATUSES } from '@/hosts/host-statuses';
 import { type Host, useHosts, useHostsSubscription } from '@/hosts/use-live-hosts';
 import { useDensity } from '@/settings/use-settings';
 
@@ -125,7 +125,7 @@ function RootRoute() {
                     params={{ hostName: host.name }}
                     label={host.name}
                     iconSlot={hostIcon(host)}
-                    status={host.status === 'ONLINE' ? undefined : { label: HOST_STATUS_LABELS[host.status].label }}
+                    status={host.status === 'ONLINE' ? undefined : { label: HOST_STATUSES[host.status].label }}
                     active={host.name === hostName}
                   />
                 ))}

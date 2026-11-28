@@ -1,6 +1,7 @@
 import { useAnimatedNumber } from '@/core/use-animated-number';
 import { useAnimationMs } from '@/hosts/use-live-hosts';
-import { usageColor } from '@/readings/usage-color';
+import { cn } from '@/lib/utils';
+import { usageRingStroke } from '@/readings/usage-tone';
 
 const FULL_PERCENT = 100;
 const VIEW_BOX_SIZE = 36;
@@ -64,7 +65,7 @@ export function UsageDonut({
               strokeLinecap="round"
               pathLength={FULL_PERCENT}
               strokeDasharray={`${filled} ${FULL_PERCENT}`}
-              stroke={usageColor(filled)}
+              className={cn(usageRingStroke(filled), 'transition-colors motion-reduce:transition-none')}
             />
           ) : null}
         </svg>

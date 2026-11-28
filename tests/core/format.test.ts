@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatBytes, formatBytesOf, formatRate, formatTemperature } from '../../web/src/core/format.ts';
+import { formatBytes, formatBytesOf, formatPercent, formatRate, formatTemperature } from '../../web/src/core/format.ts';
 import {
   BYTE_UNITS_BINARY,
   BYTE_UNITS_DECIMAL,
@@ -19,7 +19,7 @@ describe('formatBytes', () => {
 
   it('writes decimal units when asked', () => {
     expect(formatBytes(16 * GIB, BYTE_UNITS_DECIMAL)).toBe('17.2 GB');
-    expect(formatBytes(500 * GB, BYTE_UNITS_DECIMAL)).toBe('500 GB');
+    expect(formatBytes(500 * GB, BYTE_UNITS_DECIMAL)).toBe('500.0 GB');
     expect(formatBytes(1000, BYTE_UNITS_DECIMAL)).toBe('1.0 kB');
     expect(formatBytes(999, BYTE_UNITS_DECIMAL)).toBe('999 B');
   });
@@ -33,6 +33,21 @@ describe('formatRate', () => {
   it('writes a rate in the chosen units', () => {
     expect(formatRate(1.5 * MIB)).toBe('1.5 MiB/s');
     expect(formatRate(1_500_000, BYTE_UNITS_DECIMAL)).toBe('1.5 MB/s');
+  });
+
+  it('writes a dash for a rate the host did not report', () => {
+    expect(formatRate(null)).toBe('—');
+  });
+});
+
+describe('formatPercent', () => {
+  it('writes a 0 to 100 reading with one decimal', () => {
+    expect(formatPercent(42.5)).toBe('42.5%');
+    expect(formatPercent(7)).toBe('7.0%');
+  });
+
+  it('writes a dash for a share the host did not report', () => {
+    expect(formatPercent(null)).toBe('—');
   });
 });
 
