@@ -16,6 +16,8 @@ export const TYPE_DEFS = /* GraphQL */ `
     name: String!
     "Whether the last sample succeeded."
     status: HostStatus!
+    "When the host was last sampled, whether or not that worked, as an ISO timestamp. Null until the first sample."
+    sampledAt: String
     "Why the last sample failed. Null when it succeeded or none was taken."
     error: String
     "The last successful reading. Kept while the host is unreachable, and null until one succeeds."
@@ -98,6 +100,20 @@ export const TYPE_DEFS = /* GraphQL */ `
     processes: [Process!]!
     "How many processes there are. Null when the process plugin is off."
     processCount: ProcessCount
+    "The machine's main IPv4 address. Null when the ip plugin is off or found none."
+    ip: IpAddress
+  }
+
+  "The machine's main IPv4 address, as Glances sees it. Inside a container that is the container's own."
+  type IpAddress {
+    "The address, such as 192.168.1.20."
+    address: String!
+    "The network's prefix length, such as 24."
+    prefixLength: Int
+    "The default gateway."
+    gateway: String
+    "The address the internet sees. Null unless Glances is set to look it up."
+    publicAddress: String
   }
 
   "What the machine is."
@@ -128,6 +144,8 @@ export const TYPE_DEFS = /* GraphQL */ `
     name: String
     "Logical cores."
     coreCount: Int
+    "Physical cores."
+    physicalCoreCount: Int
   }
 
   "One logical core's use."
@@ -296,6 +314,7 @@ export const TYPE_DEFS = /* GraphQL */ `
   type Subscription {
     """
     Follows hosts as they are sampled: one event per host per sample. Pass a name to follow one host.
+    Each watched host's current state is sent first, so a new subscriber needs no query beforehand.
     Pass intervalSeconds to hear of each host about that often instead: it is raised to the sample
     interval and capped at an hour, and a host going online or unreachable is still sent at once.
     """

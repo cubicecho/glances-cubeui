@@ -126,7 +126,8 @@ const resolvers = {
   Subscription: {
     hostChanged: {
       /**
-       * Subscribes to `Subscription.hostChanged`, until the client leaves.
+       * Subscribes to `Subscription.hostChanged`, until the client leaves or the server stops. Each
+       * watched host's current state goes first.
        *
        * @param _parent - Unused.
        * @param args - The host to follow, or none for all, and how often to hear of each.
@@ -138,7 +139,7 @@ const resolvers = {
         if (name !== null) {
           loadHost(ctx, name);
         }
-        const events = ctx.bus.watch(name, ctx.request?.signal);
+        const events = ctx.bus.watch(name, ctx.request?.signal, ctx.store.all());
         const sampleIntervalSeconds = ctx.sampleIntervalSeconds;
         const intervalSeconds = paceInterval(args.intervalSeconds ?? null, sampleIntervalSeconds);
         return paced(events, { intervalSeconds, sampleIntervalSeconds });

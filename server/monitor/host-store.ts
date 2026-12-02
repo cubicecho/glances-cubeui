@@ -19,13 +19,19 @@ export interface HostStore {
  *
  * @param names - The configured host names.
  * @param [overrides] - Sampler settings to replace.
+ * @param [now] - The clock that stamps a failed sample. A reading carries its own time.
  * @returns The store, with every host pending.
  */
-export function createHostStore(names: readonly string[], overrides: Partial<SamplerSettings> = {}): HostStore {
+export function createHostStore(
+  names: readonly string[],
+  overrides: Partial<SamplerSettings> = {},
+  now: () => Date = () => new Date(),
+): HostStore {
   const { historySampleCount } = { ...SAMPLER_DEFAULTS, ...overrides };
   const pending = (name: string): HostState => ({
     name,
     status: HostStatus.Pending,
+    sampledAt: null,
     error: null,
     reading: null,
     history: [],
@@ -50,8 +56,16 @@ export function createHostStore(names: readonly string[], overrides: Partial<Sam
     find: (name) => states.get(name) ?? null,
     recordReading: (name, reading) => {
       const history = [...stateOf(name).history, sampleOf(reading)].slice(-historySampleCount);
-      return replace({ name, status: HostStatus.Online, error: null, reading, history });
+      return replace({
+        name,
+        status: HostStatus.Online,
+        sampledAt: reading.sampledAt,
+        error: null,
+        reading,
+        history,
+      });
     },
-    recordFailure: (name, error) => replace({ ...stateOf(name), status: HostStatus.Unreachable, error }),
+    recordFailure: (name, error) =>
+      replace({ ...stateOf(name), status: HostStatus.Unreachable, sampledAt: now().toISOString(), error }),
   };
 }

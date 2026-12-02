@@ -110,6 +110,24 @@ describe('app', () => {
     expect(received).toContain(`{"data":{"hostChanged":{"name":"nas","status":"${HostStatus.Online}"}}}`);
   });
 
+  it('sends the current state of every host as soon as a subscription opens', async () => {
+    const query = encodeURIComponent('subscription { hostChanged(intervalSeconds: 3600) { name sampledAt } }');
+    const controller = new AbortController();
+    const response = await fetch(`${base}/graphql?query=${query}`, {
+      headers: { accept: 'text/event-stream' },
+      signal: controller.signal,
+    });
+    const reader = response.body?.pipeThrough(new TextDecoderStream()).getReader();
+    let received = '';
+    // Nothing is sampled here: both events come from the store.
+    while ((received.match(/event: next/g) ?? []).length < store.all().length) {
+      received += (await reader?.read())?.value ?? '';
+    }
+    controller.abort();
+    expect(received).toContain('"name":"nas"');
+    expect(received).toContain('"name":"dead"');
+  });
+
   it('says how often hosts are sampled', async () => {
     const { data } = await (await post({ query: '{ sampleIntervalSeconds }' })).json();
     expect(data.sampleIntervalSeconds).toBe(SAMPLER_DEFAULTS.intervalSeconds);

@@ -21,8 +21,8 @@ export interface ShutdownSteps {
  * @param [overrides] - HTTP settings to replace.
  *
  * @remarks
- * Open connections, an SSE subscription among them, are cut off after `drainSeconds`, and the process
- * exits 1 at `shutdownDeadlineSeconds` whatever is still pending.
+ * End open SSE subscriptions in `before`, or they hold the drain until `drainSeconds` cuts every connection
+ * off. The process exits 1 at `shutdownDeadlineSeconds` whatever is still pending.
  */
 export function stopOnSignals(server: Server, steps: ShutdownSteps = {}, overrides: Partial<HttpSettings> = {}): void {
   const { drainSeconds, shutdownDeadlineSeconds } = { ...HTTP_DEFAULTS, ...overrides };

@@ -40,6 +40,15 @@ const cpuSchema = z.object({
 
 const coreSchema = z.object({ cpu_number: z.number(), total: quantity });
 
+const coreCountSchema = z.object({ phys: optionalQuantity, log: optionalQuantity });
+
+const ipSchema = z.object({
+  address: optionalText,
+  mask_cidr: optionalQuantity,
+  gateway: optionalText,
+  public_address: optionalText,
+});
+
 const loadSchema = z.object({ min1: quantity, min5: quantity, min15: quantity });
 
 const memorySchema = z.object({ total: quantity, used: quantity, available: quantity, percent: quantity });
@@ -115,6 +124,8 @@ const payloadSchema = z.object({
   uptime: optionalText,
   quicklook: z.object({ cpu_name: optionalText }).nullish(),
   percpu: pluginList(coreSchema),
+  core: coreCountSchema.nullish(),
+  ip: ipSchema.nullish(),
   load: loadSchema.nullish(),
   memswap: swapSchema.nullish(),
   fs: pluginList(filesystemSchema),
@@ -156,6 +167,8 @@ export interface Reading {
   processes: Process[];
   /** Null when the process plugin is off. */
   processCount: ProcessCount | null;
+  /** Null when the ip plugin is off or found no address. */
+  ip: IpAddress | null;
 }
 
 /** What the machine is. */
@@ -179,6 +192,8 @@ export interface CpuUsage {
   name: string | null;
   /** Logical cores. */
   coreCount: number | null;
+  /** Physical cores. */
+  physicalCoreCount: number | null;
 }
 
 /** One logical core's use. */
@@ -283,6 +298,17 @@ export interface Process {
   memoryBytes: number;
 }
 
+/** The machine's main IPv4 address, as Glances sees it. Inside a container that is the container's own. */
+export interface IpAddress {
+  address: string;
+  /** The network's prefix length, such as 24. */
+  prefixLength: number | null;
+  /** The default gateway. */
+  gateway: string | null;
+  /** The address the internet sees. Null unless Glances is set to look it up. */
+  publicAddress: string | null;
+}
+
 /** How many processes there are, by state. */
 export interface ProcessCount {
   total: number;
@@ -311,6 +337,24 @@ function busiest(processes: Payload['processlist'], count: number): Process[] {
       memoryPercent: process.memory_percent,
       memoryBytes: process.memory_info,
     }));
+}
+
+/**
+ * Reads the ip plugin.
+ *
+ * @param ip - The plugin, or null when it is off.
+ * @returns The address, or null when there is none.
+ */
+function ipAddressOf(ip: Payload['ip']): IpAddress | null {
+  if (ip === null || ip === undefined || ip.address === null) {
+    return null;
+  }
+  return {
+    address: ip.address,
+    prefixLength: ip.mask_cidr,
+    gateway: ip.gateway,
+    publicAddress: ip.public_address,
+  };
 }
 
 /**
@@ -349,7 +393,8 @@ export function parseReading(payload: unknown, sampledAt: Date, topProcessCount:
       systemPercent: cpu.system,
       iowaitPercent: cpu.iowait,
       name: plugins.quicklook?.cpu_name ?? null,
-      coreCount: cpu.cpucore,
+      coreCount: cpu.cpucore ?? plugins.core?.log ?? null,
+      physicalCoreCount: plugins.core?.phys ?? null,
     },
     cores: plugins.percpu.map((core) => ({ index: core.cpu_number, totalPercent: core.total })),
     load: load ?? null,
@@ -405,5 +450,6 @@ export function parseReading(payload: unknown, sampledAt: Date, topProcessCount:
           threads: processcount.thread,
         }
       : null,
+    ip: ipAddressOf(plugins.ip),
   };
 }

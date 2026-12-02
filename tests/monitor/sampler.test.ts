@@ -39,12 +39,19 @@ describe('sampleHost', () => {
 });
 
 describe('createHostStore', () => {
-  it('starts every host pending, in configured order', () => {
+  it('starts every host pending and unsampled, in configured order', () => {
     const states = createHostStore(['nas', 'pi']).all();
-    expect(states.map((state) => [state.name, state.status])).toEqual([
-      ['nas', HostStatus.Pending],
-      ['pi', HostStatus.Pending],
+    expect(states.map((state) => [state.name, state.status, state.sampledAt])).toEqual([
+      ['nas', HostStatus.Pending, null],
+      ['pi', HostStatus.Pending, null],
     ]);
+  });
+
+  it('stamps a host with its reading time, then with the clock when a sample fails', () => {
+    const failedAt = new Date('2026-01-01T00:05:00Z');
+    const store = createHostStore(['nas'], {}, () => failedAt);
+    expect(store.recordReading('nas', fixtureReading()).sampledAt).toBe(fixtureReading().sampledAt);
+    expect(store.recordFailure('nas', REFUSED).sampledAt).toBe(failedAt.toISOString());
   });
 
   it('drops the oldest sample past the history size', () => {
@@ -60,6 +67,29 @@ describe('createHostStore', () => {
 });
 
 describe('createHostBus', () => {
+  it('sends the initial states of the watched host before any change', async () => {
+    const store = createHostStore(['nas', 'pi']);
+    const bus = createHostBus();
+    const events = bus.watch('pi', undefined, store.all());
+    const first = await events.next();
+    expect(first.value).toBe(store.find('pi'));
+    const next = events.next();
+    bus.publish(store.recordReading('nas', fixtureReading()));
+    bus.publish(store.recordReading('pi', fixtureReading()));
+    expect((await next).value).toMatchObject({ name: 'pi', status: HostStatus.Online });
+    await events.return();
+  });
+
+  it('ends open watches when it closes, and any watch started after', async () => {
+    const bus = createHostBus();
+    const open = bus.watch(null);
+    const next = open.next();
+    bus.close();
+    expect((await next).done).toBe(true);
+    const late = bus.watch(null, undefined, createHostStore(['nas']).all());
+    expect((await late.next()).done).toBe(true);
+  });
+
   it('ends a watch when its signal aborts', async () => {
     const controller = new AbortController();
     const events = createHostBus().watch(null, controller.signal);
