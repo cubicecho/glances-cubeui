@@ -1,3 +1,9 @@
+# [1.5.0](https://github.com/cubicecho/glances-cubeui/compare/v1.4.1...v1.5.0) (2026-12-02)
+
+### Features
+
+* **server:** make hostChanged usable as an upstream stream ([546132a](https://github.com/cubicecho/glances-cubeui/commit/546132ae6cbef9b1c23350711eb6ee4a022adf9a))
+
 ## [1.4.1](https://github.com/cubicecho/glances-cubeui/compare/v1.4.0...v1.4.1) (2026-11-09)
 
 
