@@ -4,8 +4,17 @@ import type { HostState } from './host-state.ts';
 export interface HostBus {
   /** Tells every watcher a host changed. */
   publish: (state: HostState) => void;
-  /** Follows changes until the signal aborts. A null name follows every host. */
-  watch: (hostName: string | null, signal?: AbortSignal) => AsyncGenerator<HostState, void, void>;
+  /**
+   * Follows changes until the signal aborts or the bus closes. A null name follows every host.
+   * `initial` states, filtered the same way, come first.
+   */
+  watch: (
+    hostName: string | null,
+    signal?: AbortSignal,
+    initial?: readonly HostState[],
+  ) => AsyncGenerator<HostState, void, void>;
+  /** Ends every watch, and any started later, so open streams finish cleanly at shutdown. */
+  close: () => void;
 }
 
 /**
@@ -15,6 +24,8 @@ export interface HostBus {
  */
 export function createHostBus(): HostBus {
   const listeners = new Set<(state: HostState) => void>();
+  const wakers = new Set<() => void>();
+  let isClosed = false;
 
   const publish: HostBus['publish'] = (state) => {
     for (const listener of listeners) {
@@ -22,27 +33,41 @@ export function createHostBus(): HostBus {
     }
   };
 
+  const close: HostBus['close'] = () => {
+    isClosed = true;
+    for (const wake of wakers) {
+      wake();
+    }
+  };
+
   /**
-   * Follows changes. The listener attaches on the first `next()`.
+   * Follows changes. The listener attaches on the first `next()`, before the initial states are
+   * yielded, so nothing published in between is lost.
    *
    * @param hostName - The host to follow, or null for all.
    * @param [signal] - Ends the watch.
+   * @param [initial] - States to send before any change.
    */
-  async function* watch(hostName: string | null, signal?: AbortSignal): AsyncGenerator<HostState, void, void> {
-    const queue: HostState[] = [];
+  async function* watch(
+    hostName: string | null,
+    signal?: AbortSignal,
+    initial: readonly HostState[] = [],
+  ): AsyncGenerator<HostState, void, void> {
+    const isWatched = (state: HostState): boolean => hostName === null || state.name === hostName;
+    const queue: HostState[] = initial.filter(isWatched);
     let wake: () => void = () => {};
     const listener = (state: HostState): void => {
-      const isWatched = hostName === null || state.name === hostName;
-      if (isWatched) {
+      if (isWatched(state)) {
         queue.push(state);
         wake();
       }
     };
-    const onAbort = (): void => wake();
+    const wakeNow = (): void => wake();
     listeners.add(listener);
-    signal?.addEventListener('abort', onAbort);
+    wakers.add(wakeNow);
+    signal?.addEventListener('abort', wakeNow);
     try {
-      while (signal?.aborted !== true) {
+      while (signal?.aborted !== true && isClosed === false) {
         const next = queue.shift();
         if (next === undefined) {
           await new Promise<void>((resolve) => {
@@ -54,9 +79,10 @@ export function createHostBus(): HostBus {
       }
     } finally {
       listeners.delete(listener);
-      signal?.removeEventListener('abort', onAbort);
+      wakers.delete(wakeNow);
+      signal?.removeEventListener('abort', wakeNow);
     }
   }
 
-  return { publish, watch };
+  return { publish, watch, close };
 }

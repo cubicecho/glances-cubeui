@@ -26,6 +26,20 @@ describe('parseReading', () => {
     ]);
   });
 
+  it('reads the core counts and the address', () => {
+    const reading = fixtureReading();
+    expect(reading.cpu).toMatchObject({ coreCount: 8, physicalCoreCount: 8 });
+    expect(reading.ip).toEqual({ address: '172.17.0.2', prefixLength: 16, gateway: null, publicAddress: null });
+  });
+
+  it('falls back to the core plugin for the logical core count', () => {
+    const withCores = { ...REQUIRED_PLUGINS, core: { phys: 6, log: 12 } };
+    expect(parseReading(withCores, SAMPLED_AT, TOP_PROCESS_COUNT).cpu).toMatchObject({
+      coreCount: 12,
+      physicalCoreCount: 6,
+    });
+  });
+
   it('keeps only the busiest processes, busiest first', () => {
     const { processes } = fixtureReading();
     const cpu = processes.map((process) => process.cpuPercent);
@@ -40,6 +54,7 @@ describe('parseReading', () => {
       load: null,
       swap: null,
       processCount: null,
+      ip: null,
       sensors: [],
       gpus: [],
       containers: [],

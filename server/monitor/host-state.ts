@@ -34,6 +34,8 @@ export interface Sample {
 export interface HostState {
   name: string;
   status: HostStatus;
+  /** When the host was last sampled, whether or not that worked, as an ISO timestamp. Null until then. */
+  sampledAt: string | null;
   /** Why the last sample failed, or null when it succeeded or none was taken. */
   error: string | null;
   /** The last successful reading, kept while the host is unreachable. */

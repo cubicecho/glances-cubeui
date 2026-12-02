@@ -22,5 +22,11 @@ const server = createApp({ store, bus }, sampling).listen(port(), LISTEN_HOST, (
     `[boot] glances-cubeui ${version()} on http://localhost:${port()}, watching ${hosts.length} host(s) every ${sampling.intervalSeconds} s`,
   );
   const sampler = startSampler({ hosts, client, store, bus }, sampling);
-  stopOnSignals(server, { before: () => sampler.stop() });
+  stopOnSignals(server, {
+    before: () => {
+      sampler.stop();
+      // Ends every subscription, so its stream finishes instead of being cut at the drain deadline.
+      bus.close();
+    },
+  });
 });

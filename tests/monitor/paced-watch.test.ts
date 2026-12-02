@@ -29,6 +29,7 @@ async function passed(intervalSeconds: number, arrivals: Arrival[]): Promise<str
       yield {
         name: arrival.name,
         status: arrival.status ?? HostStatus.Online,
+        sampledAt: null,
         error: null,
         reading: null,
         history: [],
@@ -124,7 +125,7 @@ describe('paced', () => {
     async function* source(): AsyncGenerator<HostState, void, void> {
       try {
         while (true) {
-          yield { name: 'nas', status: HostStatus.Online, error: null, reading: null, history: [] };
+          yield { name: 'nas', status: HostStatus.Online, sampledAt: null, error: null, reading: null, history: [] };
         }
       } finally {
         isClosed = true;
