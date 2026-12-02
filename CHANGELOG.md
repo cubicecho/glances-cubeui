@@ -1,3 +1,9 @@
+## [1.5.1](https://github.com/cubicecho/glances-cubeui/compare/v1.5.0...v1.5.1) (2026-12-02)
+
+### Bug Fixes
+
+* **web:** colour healthy usage rings positive, not neutral ([e5d2828](https://github.com/cubicecho/glances-cubeui/commit/e5d2828dbdce9082f56c13c57e60d0539afc42d2))
+
 # [1.5.0](https://github.com/cubicecho/glances-cubeui/compare/v1.4.1...v1.5.0) (2026-12-02)
 
 ### Features
