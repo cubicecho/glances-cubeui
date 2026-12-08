@@ -1,3 +1,9 @@
+# [1.6.0](https://github.com/cubicecho/glances-cubeui/compare/v1.5.1...v1.6.0) (2026-12-08)
+
+### Features
+
+* **server:** read Glances 5 hosts, keeping Glances 4 ([faf284e](https://github.com/cubicecho/glances-cubeui/commit/faf284ef6823c548d242d311ec20e030fbce855f))
+
 ## [1.5.1](https://github.com/cubicecho/glances-cubeui/compare/v1.5.0...v1.5.1) (2026-12-02)
 
 ### Bug Fixes
