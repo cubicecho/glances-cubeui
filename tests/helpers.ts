@@ -2,10 +2,17 @@ import type { Server } from 'node:http';
 import type { GlancesClient } from '../server/glances/client.ts';
 import type { GlancesHost } from '../server/glances/hosts.ts';
 import { parseReading, type Reading } from '../server/glances/reading.ts';
-import payload from './fixtures/glances-all.json' with { type: 'json' };
+import { liftV4Payload } from '../server/glances/v4.ts';
+import v4Payload from './fixtures/glances4-all.json' with { type: 'json' };
+import v5Payload from './fixtures/glances5-all.json' with { type: 'json' };
 
 /** A captured `GET /api/4/all` body from Glances 4.5, trimmed and anonymised. */
-export const GLANCES_PAYLOAD: unknown = payload;
+export const GLANCES4_PAYLOAD: unknown = v4Payload;
+/**
+ * A `GET /api/5/all` body from Glances 5.0, put together from the responses in its REST API
+ * documentation, anonymised, with one container added (the documented host ran none).
+ */
+export const GLANCES5_PAYLOAD: unknown = v5Payload;
 /** The moment every test reading is stamped with. */
 export const SAMPLED_AT = new Date('2026-01-01T00:00:00Z');
 /** How many processes test readings keep. */
@@ -22,12 +29,21 @@ export function hostNamed(name: string): GlancesHost {
 }
 
 /**
- * Builds the reading the fixture payload parses to.
+ * Builds the reading the Glances 4 fixture parses to.
  *
  * @returns The reading.
  */
 export function fixtureReading(): Reading {
-  return parseReading(GLANCES_PAYLOAD, SAMPLED_AT, TOP_PROCESS_COUNT);
+  return parseReading(liftV4Payload(GLANCES4_PAYLOAD), SAMPLED_AT, TOP_PROCESS_COUNT);
+}
+
+/**
+ * Builds the reading the Glances 5 fixture parses to.
+ *
+ * @returns The reading.
+ */
+export function fixtureReadingV5(): Reading {
+  return parseReading(GLANCES5_PAYLOAD, SAMPLED_AT, TOP_PROCESS_COUNT);
 }
 
 /**

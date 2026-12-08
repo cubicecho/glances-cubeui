@@ -1,0 +1,764 @@
+{
+  "containers": {
+    "_key": "name",
+    "_levels": {},
+    "data": [
+      {
+        "cpu_percent": 1.5,
+        "created": "2026-12-01T00:00:00Z",
+        "engine": "docker",
+        "id": "f00d",
+        "image": "example/image:latest",
+        "memory_limit": 8000000000,
+        "memory_percent": 0.6,
+        "memory_usage": 52428800,
+        "name": "service-1",
+        "ports": "",
+        "started_at": 1796400000,
+        "status": "running"
+      }
+    ],
+    "disable_stats": [
+      "command"
+    ],
+    "max_name_size": 20,
+    "time_since_update": 1.5426725369998167
+  },
+  "core": {
+    "_levels": {},
+    "log": 16,
+    "phys": 10,
+    "time_since_update": 1.5429643970001052
+  },
+  "cpu": {
+    "_levels": {
+      "ctx_switches": {
+        "level": "ok",
+        "prominent": false
+      },
+      "iowait": {
+        "level": "ok",
+        "prominent": false
+      },
+      "steal": {
+        "level": "ok",
+        "prominent": false
+      },
+      "system": {
+        "level": "ok",
+        "prominent": false
+      },
+      "total": {
+        "level": "ok",
+        "prominent": true
+      },
+      "user": {
+        "level": "ok",
+        "prominent": false
+      }
+    },
+    "cpucore": 16,
+    "ctx_switches": 3193.8375856106586,
+    "guest": 0.0,
+    "idle": 97.4,
+    "interrupts": 2119.0756070045563,
+    "iowait": 0.2,
+    "irq": 0.0,
+    "nice": 0.0,
+    "soft_interrupts": 1365.6408986749022,
+    "steal": 0.0,
+    "syscalls": 0.0,
+    "system": 1.7,
+    "time_since_update": 1.5435975899999903,
+    "total": 2.6,
+    "user": 0.7
+  },
+  "diskio": {
+    "_key": "disk_name",
+    "_levels": {},
+    "data": [
+      {
+        "disk_name": "nvme0n1",
+        "hidden": false,
+        "read_bytes": 0.0,
+        "read_bytes_cumul": 13700071936,
+        "read_count": 0.0,
+        "read_count_cumul": 751894,
+        "read_latency": 0,
+        "read_time": 0.0,
+        "write_bytes": 1360645.4332797923,
+        "write_bytes_cumul": 17182073856,
+        "write_count": 120.4427324095211,
+        "write_count_cumul": 923103,
+        "write_latency": 0,
+        "write_time": 40.79511904193456
+      },
+      {
+        "disk_name": "nvme0n1p1",
+        "hidden": false,
+        "read_bytes": 0.0,
+        "read_bytes_cumul": 6620160,
+        "read_count": 0.0,
+        "read_count_cumul": 623,
+        "read_latency": 0,
+        "read_time": 0.0,
+        "write_bytes": 0.0,
+        "write_bytes_cumul": 5120,
+        "write_count": 0.0,
+        "write_count_cumul": 3,
+        "write_latency": 0,
+        "write_time": 0.0
+      }
+    ],
+    "time_since_update": 1.5443023940006242
+  },
+  "fs": {
+    "_key": "mnt_point",
+    "_levels": {
+      "/": {
+        "percent": {
+          "level": "careful",
+          "prominent": false
+        }
+      }
+    },
+    "data": [
+      {
+        "device_name": "/dev/mapper/ubuntu--vg-ubuntu--lv",
+        "free": 427577880576,
+        "fs_type": "ext4",
+        "mnt_point": "/",
+        "options": "rw,relatime",
+        "percent": 55.1,
+        "size": 1003736440832,
+        "used": 525096054784
+      }
+    ],
+    "free_space": false,
+    "time_since_update": 1.5448665929998242
+  },
+  "gpu": {
+    "_key": "gpu_id",
+    "_levels": {
+      "intel0": {
+        "mem": {
+          "level": "ok",
+          "prominent": true
+        },
+        "proc": {
+          "level": "ok",
+          "prominent": true
+        }
+      },
+      "intel1": {
+        "mem": {
+          "level": "ok",
+          "prominent": true
+        },
+        "proc": {
+          "level": "ok",
+          "prominent": true
+        },
+        "temperature": {
+          "level": "ok",
+          "prominent": false
+        }
+      }
+    },
+    "data": [
+      {
+        "fan_speed": null,
+        "gpu_id": "intel0",
+        "hide_temperature": true,
+        "mem": 7,
+        "name": "UHD Graphics",
+        "proc": 0,
+        "temperature": null
+      },
+      {
+        "fan_speed": null,
+        "gpu_id": "intel1",
+        "hide_temperature": true,
+        "mem": 0,
+        "name": "Arc A370M",
+        "proc": 0,
+        "temperature": 46
+      }
+    ],
+    "time_since_update": 1.528304465000474
+  },
+  "ip": {
+    "_levels": {},
+    "address": "10.0.0.26",
+    "mask": "255.255.255.0",
+    "mask_cidr": 24,
+    "time_since_update": 1.5287376039996161
+  },
+  "load": {
+    "_levels": {
+      "min15": {
+        "level": "ok",
+        "prominent": true
+      },
+      "min5": {
+        "level": "ok",
+        "prominent": false
+      }
+    },
+    "cpucore": 16,
+    "min1": 0.43701171875,
+    "min15": 0.65966796875,
+    "min5": 0.642578125,
+    "time_since_update": 1.5289870509996035
+  },
+  "mem": {
+    "_levels": {
+      "percent": {
+        "level": "careful",
+        "prominent": true
+      }
+    },
+    "_show_available": false,
+    "active": 3531894784,
+    "available": 7228653568,
+    "buffers": 361410560,
+    "cached": 8153812736,
+    "free": 514666496,
+    "inactive": 8617955328,
+    "percent": 54.5,
+    "shared": 1442881536,
+    "slab": 2332229632,
+    "time_since_update": 1.5296106870000585,
+    "total": 15880048640,
+    "used": 8651395072
+  },
+  "memswap": {
+    "_levels": {
+      "percent": {
+        "level": "ok",
+        "prominent": true
+      }
+    },
+    "free": 2697478144,
+    "percent": 37.2,
+    "sin": 0.0,
+    "sout": 0.0,
+    "time_since_update": 1.5298635330000252,
+    "total": 4294963200,
+    "used": 1597485056
+  },
+  "network": {
+    "_key": "interface_name",
+    "_levels": {
+      "tailscale0": {
+        "errors_in": {
+          "level": "ok",
+          "prominent": false
+        },
+        "errors_out": {
+          "level": "ok",
+          "prominent": false
+        }
+      },
+      "wlp0s20f3": {
+        "errors_in": {
+          "level": "ok",
+          "prominent": false
+        },
+        "errors_out": {
+          "level": "ok",
+          "prominent": false
+        }
+      }
+    },
+    "data": [
+      {
+        "bytes_recv": 618.7663067953669,
+        "bytes_recv_cumul": 2155844334,
+        "bytes_sent": 865.0967161531846,
+        "bytes_sent_cumul": 49148031,
+        "bytes_speed_rate_per_sec": 0.0,
+        "dropped_in": 0.0,
+        "dropped_out": 0.0,
+        "errors_in": 0.0,
+        "errors_out": 0.0,
+        "hidden": false,
+        "interface_name": "wlp0s20f3",
+        "is_up": true
+      },
+      {
+        "bytes_recv": 0.0,
+        "bytes_recv_cumul": 2816,
+        "bytes_sent": 0.0,
+        "bytes_sent_cumul": 25236,
+        "bytes_speed_rate_per_sec": 0.0,
+        "dropped_in": 0.0,
+        "dropped_out": 0.0,
+        "errors_in": 0.0,
+        "errors_out": 0.0,
+        "hidden": false,
+        "interface_name": "tailscale0",
+        "is_up": true
+      }
+    ],
+    "time_since_update": 1.5304647160000968
+  },
+  "percpu": {
+    "_key": "cpu_number",
+    "_levels": {
+      "0": {
+        "system": {
+          "level": "ok",
+          "prominent": false
+        },
+        "user": {
+          "level": "ok",
+          "prominent": false
+        }
+      },
+      "1": {
+        "system": {
+          "level": "ok",
+          "prominent": false
+        },
+        "user": {
+          "level": "ok",
+          "prominent": false
+        }
+      }
+    },
+    "data": [
+      {
+        "cpu_number": 0,
+        "guest": 0.0,
+        "guest_nice": 0.0,
+        "idle": 92.6,
+        "iowait": 0.0,
+        "irq": 0.0,
+        "nice": 0.0,
+        "softirq": 0.0,
+        "steal": 0.0,
+        "system": 6.8,
+        "total": 7.4,
+        "user": 0.7
+      },
+      {
+        "cpu_number": 1,
+        "guest": 0.0,
+        "guest_nice": 0.0,
+        "idle": 99.3,
+        "iowait": 0.0,
+        "irq": 0.0,
+        "nice": 0.0,
+        "softirq": 0.0,
+        "steal": 0.0,
+        "system": 0.0,
+        "total": 0.7,
+        "user": 0.7
+      }
+    ],
+    "max_cpu_display": 4,
+    "stat_fields": [
+      "user",
+      "system",
+      "iowait",
+      "idle",
+      "irq",
+      "nice",
+      "steal",
+      "guest"
+    ],
+    "thresholds": {
+      "system": {
+        "careful": 50.0,
+        "critical": 90.0,
+        "warning": 70.0
+      },
+      "user": {
+        "careful": 50.0,
+        "critical": 90.0,
+        "warning": 70.0
+      }
+    },
+    "time_since_update": 1.530614856000284
+  },
+  "processcount": {
+    "_levels": {},
+    "auto_sort": true,
+    "pid_max": 4194304,
+    "running": 0,
+    "sleeping": 321,
+    "sort_key": "cpu_percent",
+    "thread": 1775,
+    "time_since_update": 1.5119455140002174,
+    "total": 479
+  },
+  "processlist": {
+    "_key": "pid",
+    "_levels": {
+      "128": {
+        "cpu_percent": {
+          "level": "ok",
+          "prominent": false
+        },
+        "memory_percent": {
+          "level": "ok",
+          "prominent": false
+        }
+      },
+      "128842": {
+        "cpu_percent": {
+          "level": "ok",
+          "prominent": false
+        },
+        "memory_percent": {
+          "level": "ok",
+          "prominent": false
+        }
+      }
+    },
+    "cpucore": 16,
+    "data": [
+      {
+        "cmdline": [
+          "python"
+        ],
+        "cpu_num": 14,
+        "cpu_percent": 21.2,
+        "cpu_times": {
+          "children_system": 0.01,
+          "children_user": 0.0,
+          "iowait": 0.0,
+          "system": 0.31,
+          "user": 0.43
+        },
+        "gids": {
+          "effective": 1000,
+          "real": 1000,
+          "saved": 1000
+        },
+        "io_counters": [
+          233472,
+          20480,
+          233472,
+          20480,
+          1
+        ],
+        "key": "pid",
+        "memory_info": {
+          "data": 132009984,
+          "dirty": 0,
+          "lib": 0,
+          "rss": 110604288,
+          "shared": 31907840,
+          "text": 31211520,
+          "vms": 547389440
+        },
+        "memory_percent": 0.6964984208008068,
+        "name": "python",
+        "nice": 0,
+        "num_threads": 5,
+        "pid": 128842,
+        "status": "S",
+        "time_since_update": 1.53006911277771,
+        "username": "user"
+      },
+      {
+        "cmdline": [
+          "irq/9-acpi"
+        ],
+        "cpu_num": 0,
+        "cpu_percent": 7.9,
+        "cpu_times": {
+          "children_system": 0.0,
+          "children_user": 0.0,
+          "iowait": 0.0,
+          "system": 14.48,
+          "user": 0.0
+        },
+        "gids": {
+          "effective": 0,
+          "real": 0,
+          "saved": 0
+        },
+        "io_counters": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "key": "pid",
+        "memory_info": {
+          "data": 0,
+          "dirty": 0,
+          "lib": 0,
+          "rss": 0,
+          "shared": 0,
+          "text": 0,
+          "vms": 0
+        },
+        "memory_percent": 0.0,
+        "name": "irq/9-acpi",
+        "nice": 0,
+        "num_threads": 1,
+        "pid": 128,
+        "status": "S",
+        "time_since_update": 1.53006911277771,
+        "username": "root"
+      }
+    ],
+    "disable_virtual_memory": false,
+    "time_since_update": 1.5119640590000927
+  },
+  "quicklook": {
+    "_levels": {
+      "cpu": {
+        "level": "ok",
+        "prominent": false
+      },
+      "gpu_mem": {
+        "level": "ok",
+        "prominent": false
+      },
+      "gpu_proc": {
+        "level": "ok",
+        "prominent": false
+      },
+      "load": {
+        "level": "ok",
+        "prominent": false
+      },
+      "mem": {
+        "level": "careful",
+        "prominent": false
+      },
+      "swap": {
+        "level": "ok",
+        "prominent": false
+      }
+    },
+    "bar_char": "\u25aa",
+    "cpu": 2.6,
+    "cpu_hz": 4475000000,
+    "cpu_hz_current": 729311812,
+    "cpu_log_core": 16,
+    "cpu_name": "13th Gen Intel(R) Core(TM) i7-13620H",
+    "cpu_phys_core": 10,
+    "gpu_mem": 3.5,
+    "gpu_proc": 0.0,
+    "load": 4.1,
+    "max_cpu_display": 4,
+    "mem": 54.5,
+    "percpu": [
+      {
+        "cpu_number": 0,
+        "level": "ok",
+        "total": 7.4
+      },
+      {
+        "cpu_number": 1,
+        "level": "ok",
+        "total": 0.7
+      },
+      {
+        "cpu_number": 2,
+        "level": "ok",
+        "total": 0.7
+      },
+      {
+        "cpu_number": 3,
+        "level": "ok",
+        "total": 0.0
+      },
+      {
+        "cpu_number": 4,
+        "level": "ok",
+        "total": 11.8
+      },
+      {
+        "cpu_number": 5,
+        "level": "ok",
+        "total": 1.3
+      },
+      {
+        "cpu_number": 6,
+        "level": "ok",
+        "total": 9.5
+      },
+      {
+        "cpu_number": 7,
+        "level": "ok",
+        "total": 2.0
+      },
+      {
+        "cpu_number": 8,
+        "level": "ok",
+        "total": 1.3
+      },
+      {
+        "cpu_number": 9,
+        "level": "ok",
+        "total": 0.0
+      },
+      {
+        "cpu_number": 10,
+        "level": "ok",
+        "total": 1.3
+      },
+      {
+        "cpu_number": 11,
+        "level": "ok",
+        "total": 0.0
+      },
+      {
+        "cpu_number": 12,
+        "level": "ok",
+        "total": 1.3
+      },
+      {
+        "cpu_number": 13,
+        "level": "ok",
+        "total": 0.0
+      },
+      {
+        "cpu_number": 14,
+        "level": "ok",
+        "total": 1.3
+      },
+      {
+        "cpu_number": 15,
+        "level": "ok",
+        "total": 0.7
+      }
+    ],
+    "percpu_other": {
+      "level": "ok",
+      "total": 0.7166666666666667
+    },
+    "stats_list": [
+      "cpu",
+      "mem",
+      "load"
+    ],
+    "swap": 37.2,
+    "time_since_update": 1.512151697000263
+  },
+  "sensors": {
+    "_key": "label",
+    "_levels": {
+      "Ambient (mean)": {
+        "value": {
+          "level": "ok",
+          "prominent": false
+        }
+      },
+      "CPU": {
+        "value": {
+          "level": "careful",
+          "prominent": false
+        }
+      },
+      "Composite": {
+        "value": {
+          "level": "ok",
+          "prominent": false
+        }
+      },
+      "Core (mean)": {
+        "value": {
+          "level": "careful",
+          "prominent": false
+        }
+      },
+      "HDD": {
+        "value": {
+          "level": "ok",
+          "prominent": false
+        }
+      },
+      "Package id 0": {
+        "value": {
+          "level": "careful",
+          "prominent": false
+        }
+      },
+      "SODIMM": {
+        "value": {
+          "level": "ok",
+          "prominent": false
+        }
+      },
+      "Sensor (mean)": {
+        "value": {
+          "level": "ok",
+          "prominent": false
+        }
+      },
+      "dell_smm (mean)": {
+        "value": {
+          "level": "ok",
+          "prominent": false
+        }
+      },
+      "i915 0": {
+        "value": {
+          "level": "careful",
+          "prominent": false
+        }
+      },
+      "iwlwifi_1 0": {
+        "value": {
+          "level": "ok",
+          "prominent": false
+        }
+      },
+      "temp": {
+        "value": {
+          "level": "ok",
+          "prominent": false
+        }
+      }
+    },
+    "data": [
+      {
+        "critical": null,
+        "label": "Ambient (mean)",
+        "type": "temperature_core",
+        "unit": "C",
+        "value": 36,
+        "warning": 0
+      },
+      {
+        "critical": null,
+        "label": "BAT BAT0",
+        "status": "Not charging",
+        "type": "battery",
+        "unit": "%",
+        "value": 80,
+        "warning": null
+      }
+    ],
+    "time_since_update": 1.3364459490003355
+  },
+  "system": {
+    "_levels": {},
+    "hostname": "fixture-host",
+    "hr_name": "Ubuntu 26.04 64bit / Linux 7.0.0-44-generic",
+    "linux_distro": "Ubuntu 26.04",
+    "os_name": "Linux",
+    "os_version": "7.0.0-44-generic",
+    "platform": "64bit",
+    "time_since_update": 1.3361183379993236
+  },
+  "uptime": {
+    "_levels": {},
+    "seconds": 6113,
+    "time_since_update": 1.3361252949998743
+  },
+  "version": {
+    "_levels": {},
+    "time_since_update": 1.33612864800034,
+    "version": "5.0.0"
+  }
+}

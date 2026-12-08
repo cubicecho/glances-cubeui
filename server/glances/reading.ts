@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { SECONDS_PER_DAY, SECONDS_PER_HOUR, SECONDS_PER_MINUTE } from '../core/wire.ts';
 
 /** A number Glances may leave out or send as null, read as zero. */
 const quantity = z
@@ -15,12 +16,12 @@ const optionalText = z
   .string()
   .nullish()
   .transform((value) => value ?? null);
-/** A list plugin that may be switched off, read as empty. */
+/** A list plugin, its items under `data`, that may be switched off: read as its items, or empty. */
 const pluginList = <T extends z.ZodType>(item: T) =>
   z
-    .array(item)
+    .object({ data: z.array(item) })
     .nullish()
-    .transform((items) => items ?? []);
+    .transform((plugin) => plugin?.data ?? []);
 
 const systemSchema = z.object({
   hostname: z.string(),
@@ -67,14 +68,14 @@ const filesystemSchema = z.object({
 
 const networkSchema = z.object({
   interface_name: z.string(),
-  bytes_recv_rate_per_sec: quantity,
-  bytes_sent_rate_per_sec: quantity,
+  bytes_recv: quantity,
+  bytes_sent: quantity,
 });
 
 const diskSchema = z.object({
   disk_name: z.string(),
-  read_bytes_rate_per_sec: quantity,
-  write_bytes_rate_per_sec: quantity,
+  read_bytes: quantity,
+  write_bytes: quantity,
 });
 
 const sensorSchema = z.object({ label: z.string(), value: optionalQuantity, unit: optionalText, type: optionalText });
@@ -115,13 +116,16 @@ const processSchema = z.object({
 
 const processCountSchema = z.object({ total: quantity, running: quantity, sleeping: quantity, thread: quantity });
 
-/** The plugins read from `GET /api/4/all`. Anything else in the payload is ignored. */
+/**
+ * The plugins read from `GET /api/5/all`, the Glances 5 shape (`v4.ts` lifts a Glances 4 body into it).
+ * Anything else in the payload is ignored.
+ */
 const payloadSchema = z.object({
   system: systemSchema,
   cpu: cpuSchema,
   mem: memorySchema,
-  version: optionalText,
-  uptime: optionalText,
+  version: z.object({ version: optionalText }).nullish(),
+  uptime: z.object({ seconds: optionalQuantity }).nullish(),
   quicklook: z.object({ cpu_name: optionalText }).nullish(),
   percpu: pluginList(coreSchema),
   core: coreCountSchema.nullish(),
@@ -145,8 +149,10 @@ export interface Reading {
   sampledAt: string;
   /** The Glances version that answered, or null when it did not say. */
   glancesVersion: string | null;
-  /** How long the machine has been up, in Glances' own words ("3 days, 4:05:06"). */
+  /** How long the machine has been up, worded as Glances 4 did ("3 days, 4:05:06"). */
   uptime: string | null;
+  /** How long the machine has been up, in seconds. */
+  uptimeSeconds: number | null;
   system: SystemFacts;
   cpu: CpuUsage;
   /** One entry per logical core, in core order. */
@@ -358,9 +364,28 @@ function ipAddressOf(ip: Payload['ip']): IpAddress | null {
 }
 
 /**
- * Reads a Glances `/api/4/all` payload into a reading.
+ * Words an uptime as Glances 4 did (Python's `str(timedelta)`).
  *
- * @param payload - The parsed JSON body, untrusted.
+ * @param totalSeconds - The uptime in seconds.
+ * @returns "11 days, 19:38:21", "1 day, 0:00:05" or "4:05:06".
+ */
+export function formatUptime(totalSeconds: number): string {
+  const whole = Math.max(0, Math.floor(totalSeconds));
+  const days = Math.floor(whole / SECONDS_PER_DAY);
+  const hours = Math.floor((whole % SECONDS_PER_DAY) / SECONDS_PER_HOUR);
+  const minutes = Math.floor((whole % SECONDS_PER_HOUR) / SECONDS_PER_MINUTE);
+  const seconds = whole % SECONDS_PER_MINUTE;
+  const clock = `${hours}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+  if (days === 0) {
+    return clock;
+  }
+  return `${days} ${days === 1 ? 'day' : 'days'}, ${clock}`;
+}
+
+/**
+ * Reads a Glances `/api/5/all` payload into a reading.
+ *
+ * @param payload - The parsed JSON body in the Glances 5 shape, untrusted.
  * @param sampledAt - When the payload was fetched.
  * @param topProcessCount - How many processes to keep.
  * @returns The reading.
@@ -372,14 +397,16 @@ export function parseReading(payload: unknown, sampledAt: Date, topProcessCount:
     const [issue] = result.error.issues;
     const where = issue?.path.join('.') ?? '';
     throw new Error(
-      `The Glances payload is not what API version 4 sends (at "${where}": ${issue?.message}). Check the host runs Glances 4 with the system, cpu and mem plugins enabled.`,
+      `The Glances payload is not what its API sends (at "${where}": ${issue?.message}). Check the host runs Glances 4 or 5 with the system, cpu and mem plugins enabled; Glances 5 leaves a plugin out until it has collected it once.`,
     );
   }
   const { system, cpu, mem, memswap, load, processcount, ...plugins } = result.data;
+  const uptimeSeconds = plugins.uptime?.seconds ?? null;
   return {
     sampledAt: sampledAt.toISOString(),
-    glancesVersion: plugins.version,
-    uptime: plugins.uptime,
+    glancesVersion: plugins.version?.version ?? null,
+    uptime: uptimeSeconds === null ? null : formatUptime(uptimeSeconds),
+    uptimeSeconds,
     system: {
       hostname: system.hostname,
       osName: system.os_name,
@@ -411,13 +438,13 @@ export function parseReading(payload: unknown, sampledAt: Date, topProcessCount:
     })),
     networkInterfaces: plugins.network.map((network) => ({
       name: network.interface_name,
-      receivedBytesPerSecond: network.bytes_recv_rate_per_sec,
-      sentBytesPerSecond: network.bytes_sent_rate_per_sec,
+      receivedBytesPerSecond: network.bytes_recv,
+      sentBytesPerSecond: network.bytes_sent,
     })),
     disks: plugins.diskio.map((disk) => ({
       name: disk.disk_name,
-      readBytesPerSecond: disk.read_bytes_rate_per_sec,
-      writeBytesPerSecond: disk.write_bytes_rate_per_sec,
+      readBytesPerSecond: disk.read_bytes,
+      writeBytesPerSecond: disk.write_bytes,
     })),
     sensors: plugins.sensors.map((sensor) => ({
       label: sensor.label,
