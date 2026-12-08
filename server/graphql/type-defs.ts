@@ -62,8 +62,10 @@ export const TYPE_DEFS = /* GraphQL */ `
     sampledAt: String!
     "The Glances version that answered."
     glancesVersion: String
-    "How long the machine has been up, in Glances' own words."
+    "How long the machine has been up, worded as Glances 4 did: 3 days, 4:05:06."
     uptime: String
+    "How long the machine has been up, in seconds."
+    uptimeSeconds: Int
     "What the machine is."
     system: SystemFacts!
     "CPU use across all cores."

@@ -1,5 +1,5 @@
-import { parseReading } from '../../server/glances/reading.ts';
-import { fixtureReading, GLANCES_PAYLOAD, SAMPLED_AT, TOP_PROCESS_COUNT } from '../helpers.ts';
+import { formatUptime, parseReading } from '../../server/glances/reading.ts';
+import { fixtureReading, fixtureReadingV5, GLANCES5_PAYLOAD, SAMPLED_AT, TOP_PROCESS_COUNT } from '../helpers.ts';
 
 /** The three plugins a reading can't do without, as small as they parse. */
 const REQUIRED_PLUGINS = {
@@ -18,6 +18,33 @@ describe('parseReading', () => {
     expect(reading.filesystems[0]?.mountPoint).toBeTypeOf('string');
     expect(reading.containers[0]).toMatchObject({ name: 'service-1', image: 'example/image:latest' });
     expect(reading.sensors).toContainEqual({ label: 'Package id 0', value: 45, unit: 'C', kind: 'temperature_core' });
+  });
+
+  it('reads a Glances 5 payload', () => {
+    const reading = fixtureReadingV5();
+    expect(reading).toMatchObject({ glancesVersion: '5.0.0', uptime: '1:41:53', uptimeSeconds: 6113 });
+    expect(reading.system.hostname).toBe('fixture-host');
+    expect(reading.cpu).toMatchObject({ name: '13th Gen Intel(R) Core(TM) i7-13620H', coreCount: 16 });
+    expect(reading.filesystems).toEqual([expect.objectContaining({ mountPoint: '/', percent: 55.1 })]);
+    expect(reading.networkInterfaces[0]).toEqual({
+      name: 'wlp0s20f3',
+      receivedBytesPerSecond: 618.7663067953669,
+      sentBytesPerSecond: 865.0967161531846,
+    });
+    expect(reading.disks[0]).toMatchObject({
+      name: 'nvme0n1',
+      readBytesPerSecond: 0,
+      writeBytesPerSecond: 1360645.4332797923,
+    });
+    expect(reading.gpus.map((gpu) => gpu.id)).toEqual(['intel0', 'intel1']);
+    expect(reading.containers).toEqual([
+      expect.objectContaining({ name: 'service-1', image: 'example/image:latest', memoryBytes: 52428800 }),
+    ]);
+    expect(reading.processes[0]).toMatchObject({ name: 'python', cpuPercent: 21.2 });
+  });
+
+  it('reads a Glances 4 payload the same way once lifted', () => {
+    expect(fixtureReading()).toMatchObject({ glancesVersion: '4.5.7', uptime: '11 days, 19:38:21' });
   });
 
   it('reads a GPU, keeping what the driver left out as null', () => {
@@ -61,13 +88,21 @@ describe('parseReading', () => {
     });
   });
 
-  it('says which plugin is missing when the payload is not Glances 4', () => {
+  it('says which plugin is missing when the payload is not what Glances sends', () => {
     const { cpu: _cpu, ...withoutCpu } = REQUIRED_PLUGINS;
     expect(() => parseReading(withoutCpu, SAMPLED_AT, TOP_PROCESS_COUNT)).toThrow(/at "cpu"/);
   });
 
   it('ignores plugins it does not read', () => {
-    const withExtra = { ...(GLANCES_PAYLOAD as object), somethingNew: { a: 1 } };
-    expect(parseReading(withExtra, SAMPLED_AT, TOP_PROCESS_COUNT)).toEqual(fixtureReading());
+    const withExtra = { ...(GLANCES5_PAYLOAD as object), somethingNew: { a: 1 } };
+    expect(parseReading(withExtra, SAMPLED_AT, TOP_PROCESS_COUNT)).toEqual(fixtureReadingV5());
+  });
+});
+
+describe('formatUptime', () => {
+  it('words seconds as Glances 4 did', () => {
+    expect(formatUptime(6113)).toBe('1:41:53');
+    expect(formatUptime(86_405)).toBe('1 day, 0:00:05');
+    expect(formatUptime(1_021_101)).toBe('11 days, 19:38:21');
   });
 });
